@@ -20,10 +20,10 @@ AI-powered Recruitment and Internship Management Platform.
 
 1. Clone the repository:
    ```
-   git clone URL_DE_TON_DEPOT
+   git clone https://github.com/kghoffrane-debug/CareerConnect.git
    cd CareerConnect
    ```
-2. Create your environment file:
+2. Create your environment files:
    ```
    cp .env.example .env
    cp config/odoo.conf.example config/odoo.conf
@@ -48,6 +48,7 @@ AI-powered Recruitment and Internship Management Platform.
 - Stop: `docker compose down`
 - Restart Odoo: `docker compose restart odoo`
 - Logs: `docker compose logs odoo`
+- Never run `docker compose down -v` (it deletes the databases)
 
 ## Custom modules
 

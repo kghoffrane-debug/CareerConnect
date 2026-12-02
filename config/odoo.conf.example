@@ -2,7 +2,7 @@
 [options]
 
 ; Master password for Odoo database management
-admin_passwd = 9f3a7c1e5b2d4086a1c7e3f9b5d2a418
+admin_passwd = CHANGE_ME
 
 ; PostgreSQL connection
 db_host = db
