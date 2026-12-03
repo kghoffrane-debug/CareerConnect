@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem
+        id="internship_management_menu_root"
+        name="Internship Management"
+        sequence="10"
+    />
+
+    <menuitem
+        id="internship_management_menu_offers"
+        name="Internship Offers"
+        parent="internship_management_menu_root"
+        action="internship_management.internship_offer_action"
+        sequence="10"
+    />
+    <menuitem
+        id="internship_management_menu_applications"
+        name="Internship Applications"
+        parent="internship_management_menu_root"
+        action="internship_management.internship_application_action"
+        sequence="20"
+    />
+    <menuitem
+        id="internship_management_menu_agreements"
+        name="Internship Agreements"
+        parent="internship_management_menu_root"
+        action="internship_management.internship_agreement_action"
+        sequence="30"
+    />
+</odoo>

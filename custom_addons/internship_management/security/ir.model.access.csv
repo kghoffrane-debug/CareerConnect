@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_internship_offer_user,access.internship.offer.user,model_internship_offer,base.group_user,1,1,1,1
+access_internship_application_user,access.internship.application.user,model_internship_application,base.group_user,1,1,1,1
+access_internship_agreement_user,access.internship.agreement.user,model_internship_agreement,base.group_user,1,1,1,1
