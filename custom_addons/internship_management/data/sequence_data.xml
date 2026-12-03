@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="sequence_internship_offer" model="ir.sequence">
+        <field name="name">Internship Offer</field>
+        <field name="code">internship.offer</field>
+        <field name="prefix">OFF/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="sequence_internship_application" model="ir.sequence">
+        <field name="name">Internship Application</field>
+        <field name="code">internship.application</field>
+        <field name="prefix">APP/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="sequence_internship_agreement" model="ir.sequence">
+        <field name="name">Internship Agreement</field>
+        <field name="code">internship.agreement</field>
+        <field name="prefix">AGR/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>
