@@ -1,0 +1,218 @@
+{
+  "name": "CareerConnect - Internship Application & Agreement Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "internship-application",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c8d84fd3-66c7-48a4-9664-a4958ea7cb9e",
+      "name": "Webhook",
+      "webhookId": "c1741823-eae7-49ca-acbd-d8be6dee0dd8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://careerconnect_odoo:8069/json/2/internship.offer/search_read",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Odoo-Database",
+              "value": "careerconnect"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domain\": [\n    [\"state\", \"=\", \"published\"]\n  ],\n  \"fields\": [\n    \"name\",\n    \"company_name\",\n    \"department\",\n    \"location\",\n    \"description\",\n    \"start_date\",\n    \"end_date\",\n    \"number_of_positions\",\n    \"state\"\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "279ed546-9890-463e-bc8c-d5a74fd82281",
+      "name": "HTTP Request",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EnMwVNssoMeFRm6U",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d5fa5659-1f75-4c85-9aff-bf367b2f3129",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "={{ $('Webhook').first().json.body.offer_id }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "0550a9bd-e4dc-4b8d-8883-401f698091f9",
+      "name": "If",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://careerconnect_odoo:8069/json/2/internship.application/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Odoo-Database",
+              "value": "careerconnect"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"vals_list\": [\n    {\n      \"name\": \"/\",\n      \"candidate_name\": \"{{ $('Webhook').first().json.body.candidate_name }}\",\n      \"candidate_email\": \"{{ $('Webhook').first().json.body.candidate_email }}\",\n      \"offer_id\": \"{{ $('Webhook').first().json.body.offer_id }}\",\n      \"cover_letter\": \"{{ $('Webhook').first().json.body.cover_letter }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "66c49a93-da4c-4c3d-b4d0-f6399ab23163",
+      "name": "Create Internship Application",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EnMwVNssoMeFRm6U",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "marmouchaziz749@gmail.com",
+        "toEmail": "={{ $('Webhook').first().json.body.candidate_email }}",
+        "subject": "Your CareerConnect Internship Application",
+        "html": "=<p>Hello {{ $('Webhook').first().json.body.candidate_name }},</p>\n\n<p>Thank you for applying through CareerConnect!</p>\n\n<p>We have successfully received your application. Our team will review it and contact you regarding the next steps.</p>\n\n<p>Best regards,<br>\nCareerConnect Team</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "081a76a1-ba27-41f4-8262-24acf6a27961",
+      "name": "Send an Email",
+      "webhookId": "394c2dbb-bc36-4cc6-b6ef-6df144275840",
+      "credentials": {
+        "smtp": {
+          "id": "w7Nqgd10dCWEjyV6",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create Internship Application",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Internship Application": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dccdd475-4712-4e50-859c-2f66b2648018",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6a194493ceb687258da26dc0f8f886010beadbc0b6cc486f21f0f3ddd7e22508"
+  },
+  "nodeGroups": [],
+  "id": "Wl1O5MSwelTcxkX1",
+  "tags": []
+}
