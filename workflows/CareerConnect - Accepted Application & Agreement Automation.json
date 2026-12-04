@@ -1,0 +1,364 @@
+{
+  "name": "CareerConnect - Accepted Application & Agreement Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "84f5a1bb-472d-4d1f-8718-5a1f9a2ca1fa",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://careerconnect_odoo:8069/json/2/internship.application/search_read",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Odoo-Database",
+              "value": "careerconnect"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domain\": [\n    [\"state\", \"=\", \"accepted\"]\n  ],\n  \"fields\": [\n    \"name\",\n    \"candidate_name\",\n    \"candidate_email\",\n    \"offer_id\",\n    \"state\"\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8db70355-6617-4dd7-b061-957e5d8e284c",
+      "name": "Get Accepted Applications",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EnMwVNssoMeFRm6U",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://careerconnect_odoo:8069/json/2/internship.agreement/search_count",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Odoo-Database",
+              "value": "careerconnect"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domain\": [\n    [\"application_id\", \"=\", {{ $json.id }}]\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cf802e71-5ca3-4589-b22a-e77eda84d23e",
+      "name": "Count Existing Agreements",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EnMwVNssoMeFRm6U",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://careerconnect_odoo:8069/json/2/internship.agreement/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Odoo-Database",
+              "value": "careerconnect"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"vals_list\": [\n    {\n      \"name\": \"/\",\n      \"application_id\": 8,\n      \"offer_id\": 1,\n      \"start_date\": \"2026-12-03\",\n      \"end_date\": \"2026-12-03\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "51227cd3-a471-454f-8b4a-2ea9d6d51595",
+      "name": "Create Internship Agreement",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EnMwVNssoMeFRm6U",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b5fa2def-ba91-447b-8d08-05aef7005e23",
+              "leftValue": "={{ $json }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "cb107b0a-f63b-4fb8-b884-9e4055c1a742",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://careerconnect_odoo:8069/json/2/internship.offer/search_read",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Odoo-Database",
+              "value": "careerconnect"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domain\": [\n    [\"id\", \"=\", {{ $('Get Accepted Applications').item.json.offer_id[0] }}]\n  ],\n  \"fields\": [\n    \"name\",\n    \"start_date\",\n    \"end_date\"\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "9f62ce70-5e1e-4e3b-ac3b-23d9f489ad60",
+      "name": "Get Internship Offer Details",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EnMwVNssoMeFRm6U",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "ranimmned2017@gmail.com",
+        "toEmail": "={{ $('Get Accepted Applications').item.json.candidate_email }}",
+        "subject": "Your Internship Agreement Is Ready",
+        "html": "=<div style=\"font-family: Arial, sans-serif; line-height: 1.6;\">\n  {{ $('Gemini').item.json.content.parts[0].text }}\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1728,
+        0
+      ],
+      "id": "ccd99b33-c798-41c0-9a62-219d1ee0696c",
+      "name": "Send Agreement Notification",
+      "webhookId": "1d4969bd-71a4-4dba-b68a-7d2524e49f0b",
+      "credentials": {
+        "smtp": {
+          "id": "16Hv9xFebl5P7q0Q",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are CareerConnect's Internship Agreement Assistant.\n\nGenerate a professional, concise summary of the following internship agreement.\n\nCandidate: {{ $('Get Accepted Applications').item.json.candidate_name }}\nInternship Offer: {{ $('Get Internship Offer Details').item.json.name }}\nStart Date: {{ $('Get Internship Offer Details').item.json.start_date }}\nEnd Date: {{ $('Get Internship Offer Details').item.json.end_date }}\n\nYour summary must:\n- Welcome the candidate by name.\n- Confirm that their application has been accepted.\n- Clearly state the internship title and dates.\n- Use a professional and friendly tone.\n- Explain that the candidate should contact the administration for the next steps.\n- Never invent information or add dates that are not provided.\n\nReturn only the final email-ready summary."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "ed2c949a-c8d6-46c5-b76f-a988ba9aa0f6",
+      "name": "Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PjxeIWwZ5nyga4AC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Accepted Applications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Accepted Applications": {
+      "main": [
+        [
+          {
+            "node": "Count Existing Agreements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Existing Agreements": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get Internship Offer Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Internship Offer Details": {
+      "main": [
+        [
+          {
+            "node": "Create Internship Agreement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Internship Agreement": {
+      "main": [
+        [
+          {
+            "node": "Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "main": [
+        [
+          {
+            "node": "Send Agreement Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "19bd9b98-fdba-4b97-abe7-33c386fc5cdf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6a194493ceb687258da26dc0f8f886010beadbc0b6cc486f21f0f3ddd7e22508"
+  },
+  "nodeGroups": [],
+  "id": "urn0mr7F2ATZaG8y",
+  "tags": []
+}
