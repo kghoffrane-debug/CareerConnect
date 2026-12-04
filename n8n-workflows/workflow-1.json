@@ -135,13 +135,13 @@
         "fromEmail": "marmouchaziz749@gmail.com",
         "toEmail": "={{ $('Webhook').first().json.body.candidate_email }}",
         "subject": "Your CareerConnect Internship Application",
-        "html": "=<p>Hello {{ $('Webhook').first().json.body.candidate_name }},</p>\n\n<p>Thank you for applying through CareerConnect!</p>\n\n<p>We have successfully received your application. Our team will review it and contact you regarding the next steps.</p>\n\n<p>Best regards,<br>\nCareerConnect Team</p>",
+        "html": "=<div style=\"font-family: Arial, sans-serif; line-height: 1.6;\">\n  {{ $('Gemini').item.json.content.parts[0].text }}\n</div>",
         "options": {}
       },
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        896,
+        1280,
         -96
       ],
       "id": "081a76a1-ba27-41f4-8262-24acf6a27961",
@@ -151,6 +151,39 @@
         "smtp": {
           "id": "w7Nqgd10dCWEjyV6",
           "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are CareerConnect's Internship Application Assistant.\n\nGenerate a professional and friendly application confirmation email.\n\nCandidate name: {{ $('Webhook').item.json.body.candidate_name }}\nCandidate email: {{ $('Webhook').item.json.body.candidate_email }}\n\nYour email must:\n- Welcome the candidate by name.\n- Confirm that their internship application has been successfully received.\n- Explain that the application will be reviewed by the recruitment team.\n- Thank them for their interest in CareerConnect.\n- Use a professional and friendly tone.\n- Never claim that the application has been accepted.\n\nReturn only the final email-ready message."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "b71bf36b-1140-48d9-8d60-96376df62d83",
+      "name": "Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PjxeIWwZ5nyga4AC",
+          "name": "Google Gemini(PaLM) Api account"
         }
       }
     }
@@ -194,6 +227,17 @@
       "main": [
         [
           {
+            "node": "Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "main": [
+        [
+          {
             "node": "Send an Email",
             "type": "main",
             "index": 0
@@ -207,7 +251,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "dccdd475-4712-4e50-859c-2f66b2648018",
+  "versionId": "b7b1f021-c580-4fed-8695-febf80821a96",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6a194493ceb687258da26dc0f8f886010beadbc0b6cc486f21f0f3ddd7e22508"
