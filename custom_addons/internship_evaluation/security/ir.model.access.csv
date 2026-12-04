@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_internship_evaluation_user,access.internship.evaluation.user,model_internship_evaluation,base.group_user,1,1,1,0
+access_internship_evaluation_manager,access.internship.evaluation.manager,model_internship_evaluation,base.group_system,1,1,1,1

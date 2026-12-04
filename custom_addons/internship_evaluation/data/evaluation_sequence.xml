@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="sequence_internship_evaluation" model="ir.sequence">
+        <field name="name">Internship Evaluation</field>
+        <field name="code">internship.evaluation</field>
+        <field name="prefix">EVL/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="internship_evaluation_view_list" model="ir.ui.view">
+        <field name="name">internship.evaluation.list</field>
+        <field name="model">internship.evaluation</field>
+        <field name="arch" type="xml">
+            <list
+                decoration-success="state == 'completed'"
+                decoration-danger="recommendation == 'not_recommend'"
+                decoration-info="recommendation == 'recommend'"
+            >
+                <field name="name"/>
+                <field name="agreement_id"/>
+                <field name="supervisor_name"/>
+                <field name="evaluation_date"/>
+                <field name="overall_score"/>
+                <field name="recommendation"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="internship_evaluation_view_form" model="ir.ui.view">
+        <field name="name">internship.evaluation.form</field>
+        <field name="model">internship.evaluation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_mark_completed"
+                        type="object"
+                        string="Mark as Completed"
+                        class="oe_highlight"
+                        invisible="state == 'completed'"
+                    />
+                    <button
+                        name="action_reset_to_draft"
+                        type="object"
+                        string="Reset to Draft"
+                        invisible="state == 'draft'"
+                    />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,completed"/>
+                </header>
+                <sheet>
+                    <group string="Evaluation Information">
+                        <group>
+                            <field name="name"/>
+                            <field name="agreement_id"/>
+                            <field name="supervisor_name"/>
+                        </group>
+                        <group>
+                            <field name="evaluation_date"/>
+                            <field name="state" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Performance Scores">
+                        <group>
+                            <field name="technical_score"/>
+                            <field name="communication_score"/>
+                            <field name="teamwork_score"/>
+                            <field name="punctuality_score"/>
+                        </group>
+                        <group>
+                            <field name="overall_score" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Supervisor Feedback">
+                        <field name="strengths"/>
+                        <field name="improvements"/>
+                        <field name="recommendation"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="internship_evaluation_view_search" model="ir.ui.view">
+        <field name="name">internship.evaluation.search</field>
+        <field name="model">internship.evaluation</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter
+                    name="draft"
+                    string="Draft"
+                    domain="[('state', '=', 'draft')]"
+                />
+                <filter
+                    name="completed"
+                    string="Completed"
+                    domain="[('state', '=', 'completed')]"
+                />
+                <separator/>
+                <filter
+                    name="recommended"
+                    string="Recommended"
+                    domain="[('recommendation', '=', 'recommend')]"
+                />
+                <filter
+                    name="not_recommended"
+                    string="Not Recommended"
+                    domain="[('recommendation', '=', 'not_recommend')]"
+                />
+                <separator/>
+                <group>
+                    <filter
+                        name="group_supervisor"
+                        string="Supervisor"
+                        context="{'group_by': 'supervisor_name'}"
+                    />
+                    <filter
+                        name="group_recommendation"
+                        string="Recommendation"
+                        context="{'group_by': 'recommendation'}"
+                    />
+                    <filter
+                        name="group_state"
+                        string="Status"
+                        context="{'group_by': 'state'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="internship_evaluation_action" model="ir.actions.act_window">
+        <field name="name">Evaluations</field>
+        <field name="res_model">internship.evaluation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="internship_evaluation_view_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first internship evaluation
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="internship_evaluation_menu_root"
+        name="Internship Evaluation"
+        action="internship_evaluation_action"
+        sequence="40"
+    />
+    <menuitem
+        id="internship_evaluation_menu_evaluations"
+        name="Evaluations"
+        parent="internship_evaluation_menu_root"
+        action="internship_evaluation_action"
+        sequence="10"
+    />
+</odoo>

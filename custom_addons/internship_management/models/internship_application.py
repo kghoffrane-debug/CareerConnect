@@ -7,16 +7,26 @@ class InternshipApplication(models.Model):
     _order = "application_date desc"
 
     name = fields.Char(string="Application Reference", required=True)
+
+    candidate_name = fields.Char(
+        string="Candidate Name"
+    )
+    candidate_email = fields.Char(
+        string="Candidate Email"
+    )
+
     offer_id = fields.Many2one(
         comodel_name="internship.offer",
         string="Internship Offer",
         required=True,
         ondelete="restrict",
     )
+
     application_date = fields.Date(
         default=fields.Date.today,
         required=True,
     )
+
     state = fields.Selection(
         [
             ("new", "New"),
@@ -27,6 +37,7 @@ class InternshipApplication(models.Model):
         default="new",
         required=True,
     )
+
     cover_letter = fields.Text(string="Cover Letter")
     internal_notes = fields.Text(string="Internal Notes")
 
@@ -39,3 +50,4 @@ class InternshipApplication(models.Model):
                     or "/"
                 )
         return super().create(vals_list)
+
